@@ -118,7 +118,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 10
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 [node name="Glyphs" type="Node3D" parent="."]
 

@@ -7,7 +7,8 @@ namespace TheDeep;
 /// <summary>
 /// The rules every depth layer's look keeps (`docs/art-direction.md#look`), read from its <see cref="BiomePalette"/>; the room check
 /// holds every profile of a world to them. Metal reads apart from rock by value; rust stays muted; the hazards' heat runs from
-/// dull to white-hot and is the most saturated color of the layer's light, so color means gameplay; shares stay within 0–1.
+/// dull to white-hot and is the most saturated color of the layer's light, so color means gameplay; the light is painted, never
+/// on or off (<see cref="LightRatio"/>); shares stay within 0–1.
 /// </summary>
 public static class BiomeRules
 {
@@ -19,6 +20,12 @@ public static class BiomeRules
 
     /// <summary>The most chroma any color of the layer's light may have, as a share of the molten color's: the hazard is what glows.</summary>
     public const float LightShareOfMolten = 0.6f;
+
+    /// <summary>
+    /// The range the key light keeps against the fill (<see cref="BiomePalette.Key"/> over <see cref="BiomePalette.Fill"/>):
+    /// a face turned from the key stays a shade of its color, never black, and a lit face still stands out from it.
+    /// </summary>
+    public static readonly (float Least, float Most) LightRatio = (3.5f, 6f);
 
     /// <summary>Every rule <paramref name="palette"/> breaks, one line each; none when it keeps them all.</summary>
     public static IEnumerable<string> Problems(BiomePalette palette)
@@ -46,6 +53,12 @@ public static class BiomeRules
             {
                 yield return $"{name}'s chroma {Chroma(color):0.00} is over {most:0.00} ({LightShareOfMolten:0.0} of the molten color's): only hazards glow saturated";
             }
+        }
+
+        float ratio = palette.Fill > 0f ? palette.Key / palette.Fill : float.PositiveInfinity;
+        if (ratio < LightRatio.Least || ratio > LightRatio.Most)
+        {
+            yield return $"the key is {ratio:0.0} times the fill, outside {LightRatio.Least:0.0}–{LightRatio.Most:0.0}: shade is a color, never black, and light still stands out";
         }
 
         foreach ((string name, float value) in palette.Shares)

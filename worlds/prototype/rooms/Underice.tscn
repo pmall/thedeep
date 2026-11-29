@@ -261,7 +261,7 @@ shadow_enabled = true
 spot_range = 70
 spot_attenuation = 0.25
 spot_angle = 6
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 [node name="ThroughIce" type="SpotLight3D" parent="Shafts"]
 transform = Transform3D(-0.7071, 0.6288, -0.3234, 0, 0.4573, 0.8893, 0.7071, 0.6288, -0.3234, 18, 46, -12)
@@ -271,7 +271,7 @@ shadow_enabled = true
 spot_range = 70
 spot_attenuation = 0.25
 spot_angle = 14
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 [node name="Lamps" type="Node3D" parent="."]
 

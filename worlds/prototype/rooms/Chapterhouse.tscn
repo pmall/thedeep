@@ -312,7 +312,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 8
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 ; a soft one across the west half
 [node name="West" type="SpotLight3D" parent="Shafts"]
@@ -323,7 +323,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 9
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 [node name="Lamps" type="Node3D" parent="."]
 

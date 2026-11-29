@@ -14,8 +14,17 @@ public class BiomeRulesTests
         Molten = new Vector3(1f, 0.4f, 0.08f),
         MoltenHot = new Vector3(1f, 0.85f, 0.55f),
         Light = [("FogColor", new Vector3(0.2f, 0.18f, 0.17f)), ("LampColor", new Vector3(1f, 0.8f, 0.6f))],
+        Key = 2.5f,
+        Fill = 0.5f,
         Shares = [("Frost", 0f), ("Vignette", 0.7f)],
     };
+
+    [Fact]
+    public void LightOnOrOffIsAProblem()
+    {
+        Assert.Contains("times the fill", Assert.Single(BiomeRules.Problems(Good with { Fill = 0.15f })));
+        Assert.Contains("times the fill", Assert.Single(BiomeRules.Problems(Good with { Fill = 1.2f })));
+    }
 
     [Fact]
     public void AKeptPaletteHasNoProblem() => Assert.Empty(BiomeRules.Problems(Good));

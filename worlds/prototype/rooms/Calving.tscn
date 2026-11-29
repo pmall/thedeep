@@ -241,7 +241,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 7
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 ; soft from the upper left across the floor
 [node name="High" type="SpotLight3D" parent="Shafts"]
@@ -252,7 +252,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 9
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 [node name="Lamps" type="Node3D" parent="."]
 

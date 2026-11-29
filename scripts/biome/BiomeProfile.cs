@@ -364,6 +364,8 @@ public partial class BiomeProfile : Resource
             (nameof(ParticleTint), ParticleTint.ToCore()),
             (nameof(CausticColor), CausticColor.ToCore()),
         ],
+        Key = KeyEnergy,
+        Fill = AmbientEnergy * BiomeRules.Value(AmbientColor.ToCore()),
         Shares = [(nameof(Frost), Frost), (nameof(Masonry), Masonry), (nameof(ShaftLight), ShaftLight), (nameof(Vignette), Vignette)],
     };
 

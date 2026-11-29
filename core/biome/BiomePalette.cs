@@ -21,6 +21,11 @@ public sealed record BiomePalette
     /// <summary>The colors of the layer's light and murk (ambient, key, lamps, shafts, fog, haze, the void, particles, caustics), by name.</summary>
     public required (string Name, Vector3 Color)[] Light { get; init; }
 
+    /// <summary>The key light's energy, and the fill's: the ambient light's energy times its color's value (<see cref="BiomeRules.Value"/>).</summary>
+    public required float Key { get; init; }
+
+    public required float Fill { get; init; }
+
     /// <summary>The values a profile states as shares, 0 to 1 (frost, masonry, shaft light, vignette), by name.</summary>
     public required (string Name, float Value)[] Shares { get; init; }
 }

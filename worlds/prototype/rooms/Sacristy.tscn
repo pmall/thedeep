@@ -210,12 +210,12 @@ TextLine = &"plate.sacristy.text"
 [node name="Dais" type="SpotLight3D" parent="Shafts"]
 transform = Transform3D(-0.7071, 0.6288, -0.3234, 0, 0.4573, 0.8893, 0.7071, 0.6288, -0.3234, -7, 40, -14)
 light_energy = 5
-light_volumetric_fog_energy = 30
+light_volumetric_fog_energy = 18
 shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 6
-spot_angle_attenuation = 0.5
+spot_angle_attenuation = 1.0
 
 [node name="Glyphs" type="Node3D" parent="."]
 

@@ -40,7 +40,7 @@ global uniform vec2 air_mist;
 const float AIR_FRONT = -2.0;
 const float AIR_BACK = -4.0;
 // Brightness of a beam's core seen through the whole layer, per unit of power.
-const float AIR_STRENGTH = 0.022;
+const float AIR_STRENGTH = 0.035;
 // Brightness of the halo around the cone, against its core.
 const float AIR_HALO = 0.12;
 // How fast a beam dims down its length (1 at the light, 1 / (1 + this) at its end).
