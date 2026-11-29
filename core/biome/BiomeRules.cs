@@ -8,7 +8,8 @@ namespace TheDeep;
 /// The rules every depth layer's look keeps (`docs/art-direction.md#look`), read from its <see cref="BiomePalette"/>; the room check
 /// holds every profile of a world to them. Metal reads apart from rock by value; rust stays muted; the hazards' heat runs from
 /// dull to white-hot and is the most saturated color of the layer's light, so color means gameplay; the light is painted, never
-/// on or off (<see cref="LightRatio"/>); shares stay within 0–1.
+/// on or off (<see cref="LightRatio"/>); each row of architecture behind a room is a clear step deeper into the air
+/// (<see cref="RowStep"/>); shares stay within 0–1.
 /// </summary>
 public static class BiomeRules
 {
@@ -26,6 +27,15 @@ public static class BiomeRules
     /// a face turned from the key stays a shade of its color, never black, and a lit face still stands out from it.
     /// </summary>
     public static readonly (float Least, float Most) LightRatio = (3.5f, 6f);
+
+    /// <summary>
+    /// How much more of the murk each row of architecture behind a room takes than the row in front of it at least
+    /// (<see cref="BackdropRowSpec.Defaults"/>, <see cref="LayerAir.Amount"/>), and the most the farthest may take: every row
+    /// a clear step behind the one in front, none lost (`docs/art-direction.md#midground`).
+    /// </summary>
+    public const float RowStep = 0.08f;
+
+    public const float FarthestRow = 0.9f;
 
     /// <summary>Every rule <paramref name="palette"/> breaks, one line each; none when it keeps them all.</summary>
     public static IEnumerable<string> Problems(BiomePalette palette)
@@ -59,6 +69,23 @@ public static class BiomeRules
         if (ratio < LightRatio.Least || ratio > LightRatio.Most)
         {
             yield return $"the key is {ratio:0.0} times the fill, outside {LightRatio.Least:0.0}–{LightRatio.Most:0.0}: shade is a color, never black, and light still stands out";
+        }
+
+        float previous = 0f;
+        foreach (BackdropRowSpec row in BackdropRowSpec.Defaults)
+        {
+            float amount = palette.Air.Amount(row.Depth);
+            if (amount - previous < RowStep)
+            {
+                yield return $"the row {row.Depth:0} m behind takes {amount:0.00} of the murk, not a clear step ({RowStep:0.00}) past the one in front: the air needs more depth";
+            }
+
+            previous = amount;
+        }
+
+        if (previous > FarthestRow)
+        {
+            yield return $"the farthest row takes {previous:0.00} of the murk, over {FarthestRow:0.00}: it is lost in the air";
         }
 
         foreach ((string name, float value) in palette.Shares)

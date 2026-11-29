@@ -3,13 +3,12 @@
 // the lintel. Its colors are the cool half of heat's ramp (BiomeProfile.MoltenCool to Molten, never white-hot) and it stays
 // dim: decor, so the gameplay glows (slag, heat) keep the layer's saturated light (docs/art-direction.md#ambiance). The
 // tongues are a baked noise texture (FlameSurface) with mipmaps scrolled up in world meters, never noise computed per pixel
-// (docs/art-direction.md#stable-image); the quad's UV runs down from its top. Hazed by its depth like the wall it sits in
-// (lib/haze).
+// (docs/art-direction.md#stable-image); the quad's UV runs down from its top. Sunk into the layer's air by the Environment's
+// fog like the wall it sits in.
 shader_type spatial;
 render_mode cull_back, shadows_disabled;
 
 #include "res://assets/shaders/lib/palette.gdshaderinc"
-#include "res://assets/shaders/lib/haze.gdshaderinc"
 
 /// The flames: the red channel of the baked "flames" surface set (core/surfaces/FlameSurface.cs), seamless, with mipmaps.
 uniform sampler2D flames : hint_default_black, filter_linear_mipmap, repeat_enable;
@@ -46,5 +45,4 @@ void fragment() {
 	ALBEDO = vec3(0.02);
 	ROUGHNESS = 1.0;
 	EMISSION = (mix(cool, molten, fire) * fire + cool * hearth) * heat;
-	HAZE
 }

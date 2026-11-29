@@ -23,5 +23,3 @@ shader_parameter/corrosion = 0.45
 shader_parameter/clearcoat = 0.0
 shader_parameter/rim = 0.0
 shader_parameter/streaks = 0.6
-shader_parameter/haze_per_meter = 0.024
-shader_parameter/haze_max = 0.6

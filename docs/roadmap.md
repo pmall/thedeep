@@ -6,7 +6,7 @@ The owner's plan and the open items, in order, opened by where the work stands. 
 
 - **Stage:** A, the prototype (`docs/roadmap.md#stage-prototype`).
 - **Current item:** the pilgrim, from zero (`docs/roadmap.md#pilgrim`).
-- **Next step:** the light, made one model (`docs/roadmap.md#graphic-flaws`, owner: before the rest): one air. Then the owner judges the painted pilgrim in `painted-riso` (`docs/roadmap.md#look-presets`), to blend the pilgrim into the drawn look (`docs/roadmap.md#drawn-look`); then a new way to animate (`docs/roadmap.md#animation-method`), proven first on the run alone.
+- **Next step:** the owner judges the light (`docs/roadmap.md#graphic-flaws`); then the owner judges the painted pilgrim in `painted-riso` (`docs/roadmap.md#look-presets`), to blend the pilgrim into the drawn look (`docs/roadmap.md#drawn-look`); then a new way to animate (`docs/roadmap.md#animation-method`), proven first on the run alone.
 - **Waiting on the owner:** sign-off on the painted pilgrim in `painted-riso`; a look at the new light shafts (`docs/roadmap.md#graphic-flaws`); then the stage's sign-off play: `docs/roadmap.md#to-play`.
 
 ## The plan <a id="direction"></a>
@@ -40,7 +40,7 @@ The open items, in order (owner: the world, its bricks and its look are finished
 
    1. **The pilgrim blended into the drawing** <a id="look-presets"></a>: the world's look narrowed to `painted-riso`; under banded looks (`WorldBands`), the pilgrim shares `lib/look`'s stepped light, figure-scale brushwork, pigment-grounded plates vs. deep-ink undersuit, muted trims, warm-paper hair and hand-wavering ink outline with no emissive edge halo or rim, awaiting the owner's play (`docs/roadmap.md#to-play`).
    2. Bring what is still smooth into the same drawing (the skylines, the fog, the water, the particles, the machines' shells).
-   3. **One light model** <a id="graphic-flaws"></a>, in every look (the cause, agreed with the owner: [LIGHT-DIAGNOSTIC.md](../LIGHT-DIAGNOSTIC.md)). The shafts are lit air behind the play plane and the light is painted (`docs/art-direction.md#light-ratio`), awaiting the owner's look (`docs/roadmap.md#to-play`). Left: one air, the five veils (depth fog, mist, `lib/haze`, `BackdropVeil`, the skylines' haze) made one function of depth and height in one color per layer, lit where a shaft crosses it.
+   3. **One light model** <a id="graphic-flaws"></a>, in every look (the cause, agreed with the owner: [LIGHT-DIAGNOSTIC.md](../LIGHT-DIAGNOSTIC.md)): the shafts are lit air behind the play plane, the light is painted (`docs/art-direction.md#light-ratio`) and all behind the play plane sinks into one air (`docs/art-direction.md#midground`). Awaiting the owner's look (`docs/roadmap.md#to-play`).
 
    Once the owner keeps it, it becomes the game's look: on by default, and `docs/art-direction.md` rewritten to it.
 

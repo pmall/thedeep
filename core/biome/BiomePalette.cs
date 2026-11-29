@@ -26,6 +26,9 @@ public sealed record BiomePalette
 
     public required float Fill { get; init; }
 
+    /// <summary>Its air: how its murk veils what stands behind the play plane.</summary>
+    public required LayerAir Air { get; init; }
+
     /// <summary>The values a profile states as shares, 0 to 1 (frost, masonry, shaft light, vignette), by name.</summary>
     public required (string Name, float Value)[] Shares { get; init; }
 }

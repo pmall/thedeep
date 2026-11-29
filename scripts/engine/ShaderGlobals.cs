@@ -79,10 +79,8 @@ public static class ShaderGlobals
     /// <summary>How far the faith glyphs take the accent toward white (<see cref="BiomeProfile.GlyphWhiten"/>, its one source).</summary>
     public static readonly StringName GlyphWhiten = "glyph_whiten";
 
-    /// <summary>The far distance's color, which backdrop skylines sink into (<see cref="BiomeProfile.HazeColor"/>).</summary>
+    /// <summary>The color of the layer's one air, which all behind the play plane sinks into (<see cref="BiomeProfile.Murk"/>).</summary>
     public static readonly StringName BiomeHaze = "biome_haze";
-    /// <summary>The murk the architecture behind a room sinks into (<see cref="BiomeProfile.BackdropVeilColor"/>).</summary>
-    public static readonly StringName BiomeBackdropVeil = "biome_backdrop_veil";
     /// <summary>The color of the room's light shafts (<see cref="BiomeProfile.ShaftColor"/>).</summary>
     public static readonly StringName BiomeShaft = "biome_shaft";
     /// <summary>Each of lib/air's shaft slots: its apex and cone, its axis and length, its look (<see cref="ShaftAir"/>).</summary>

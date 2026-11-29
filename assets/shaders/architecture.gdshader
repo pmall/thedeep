@@ -1,15 +1,13 @@
 // The architecture far behind a room (BackdropArchitecture): cheap, because it covers much of the screen and sits hazed
 // and out of focus, where the play plane's rock and metal shaders (bump, rivets, baked sets) cost the most
 // and show the least. A palette color with a little tone per piece, in a frosted layer the coat of rime every material
-// shares (lib/frost, without its relief), then hazed: by distance (lib/haze) for the walls' dressing, by the row's veil
-// for the architecture (the instance uniform veil, set per row from BackdropVeil, in biome_backdrop_veil: the layer's
-// haze kept darker than its rock). A furnace mouth glows in the layer's molten color (glow), veiled like the rest.
+// shares (lib/frost, without its relief), sunk into the layer's one air by the Environment's fog like everything behind
+// the play plane. A furnace mouth glows in the layer's molten color (glow).
 shader_type spatial;
 render_mode cull_back;
 
 #include "res://assets/shaders/lib/noise.gdshaderinc"
 #include "res://assets/shaders/lib/palette.gdshaderinc"
-#include "res://assets/shaders/lib/haze.gdshaderinc"
 #include "res://assets/shaders/lib/water.gdshaderinc"
 #include "res://assets/shaders/lib/air.gdshaderinc"
 #include "res://assets/shaders/lib/frost.gdshaderinc"
@@ -31,9 +29,6 @@ uniform float frost_value : hint_range(0.0, 1.0) = 0.8;
 /// Light of its own in the layer's molten color (a furnace mouth), times this; 0 none.
 uniform float glow : hint_range(0.0, 8.0) = 0.0;
 
-global uniform vec4 biome_backdrop_veil;
-/// How much of the layer's murk covers this piece, 0–1: set per row of the architecture behind a room; 0 elsewhere.
-instance uniform float veil : hint_range(0.0, 1.0) = 0.0;
 
 varying vec3 v_world_pos;
 varying vec3 v_world_normal;
@@ -56,7 +51,7 @@ void fragment() {
 	// Rime, when the layer is frosted: duller than on the play plane (frost_value).
 	Frost fr = frost_at(p, n, n, 0.0, 1e3, frost_share);
 	albedo = mix(albedo, frost_color(0.0) * frost_value * fr.tone, fr.cover);
-	// The drawn look's wash (lib/dirt) and paper grain, on the veil too: the murk is painted on the same paper as the rest.
+	// The drawn look's wash (lib/dirt) and paper grain.
 	float stain;
 	albedo = look_wash_at(albedo, p, stain);
 	vec2 face = vec2(along, up);
@@ -69,9 +64,6 @@ void fragment() {
 	METALLIC = metallic * (1.0 - fr.cover);
 	RIM = rim;
 	RIM_TINT = 0.6;
-	HAZE
-	ALBEDO *= 1.0 - veil;
-	EMISSION = EMISSION * (1.0 - veil) + srgb_to_linear(biome_backdrop_veil.rgb) * veil * paper;
 	AIR
 	UNDERWATER
 	RIM *= uw_keep;

@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Numerics;
 using Xunit;
 
@@ -15,9 +16,32 @@ public class BiomeRulesTests
         MoltenHot = new Vector3(1f, 0.85f, 0.55f),
         Light = [("FogColor", new Vector3(0.2f, 0.18f, 0.17f)), ("LampColor", new Vector3(1f, 0.8f, 0.6f))],
         Key = 2.5f,
+        Air = new LayerAir(2f, 60f, 0.35f, 0.8f),
         Fill = 0.5f,
         Shares = [("Frost", 0f), ("Vignette", 0.7f)],
     };
+
+    [Fact]
+    public void AirTooThinToStepTheRowsBackIsAProblem()
+    {
+        var problems = BiomeRules.Problems(Good with { Air = new LayerAir(2f, 60f, 0.35f, 0.15f) }).ToList();
+        Assert.NotEmpty(problems);
+        Assert.All(problems, p => Assert.Contains("clear step", p));
+    }
+
+    [Fact]
+    public void AirThatSwallowsTheFarthestRowIsAProblem() =>
+        Assert.Contains("lost in the air", Assert.Single(BiomeRules.Problems(Good with { Air = new LayerAir(0f, 40f, 0.5f, 1f) })));
+
+    [Fact]
+    public void TheAirIsGodotsDepthFog()
+    {
+        var air = new LayerAir(5f, 68f, 0.3f, 0.6f);
+        Assert.Equal(0f, air.Amount(5f));
+        Assert.Equal(0.6f, air.Amount(68f), 4);
+        Assert.Equal(0.6f, air.Amount(200f), 4);
+        Assert.True(air.Amount(15f) < air.Amount(24f) && air.Amount(24f) < air.Amount(36f));
+    }
 
     [Fact]
     public void LightOnOrOffIsAProblem()

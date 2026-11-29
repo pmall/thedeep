@@ -10,7 +10,6 @@ shader_parameter/seed = 5
 shader_parameter/bay_width = 16.0
 shader_parameter/height = 40.0
 shader_parameter/height_variation = 0.35
-shader_parameter/haze = 0.4
 shader_parameter/mist_height = 22.0
 shader_parameter/mist = 0.4
 shader_parameter/window_light = 1.2

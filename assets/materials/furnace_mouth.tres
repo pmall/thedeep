@@ -8,5 +8,3 @@
 [resource]
 shader = ExtResource("1_shader")
 shader_parameter/flames = ExtResource("2_flames")
-shader_parameter/haze_per_meter = 0.024
-shader_parameter/haze_max = 0.88

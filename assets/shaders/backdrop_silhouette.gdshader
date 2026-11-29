@@ -5,8 +5,8 @@
 // uneven height with sparse lit slits. Style 2, a foundry: smokestacks of uneven girth, their mouths glowing, smoke
 // rising off them, over sawtooth-roofed sheds. Style 3, ancient machinery: domes, great rings standing on edge, masts.
 // Style 4, ice crags: jagged frozen peaks with archive towers sunk in them. Openings show light from beyond (biome shaft color); the solid
-// parts take the biome backdrop color sunk into the biome haze by `haze`, plus mist rising from below.
-// Distance fog is done here (fog_disabled), so each plane keeps a readable value however far it stands.
+// parts take the biome backdrop color, plus mist rising from below. All of it sinks into the layer's one air (lib/air's
+// air_murk, the Environment's own fog curve, done here since the plane is fog_disabled: its alpha blends it over the planes behind).
 // Above the skyline the quad is transparent, so planes layer with parallax.
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_back, fog_disabled, shadows_disabled;
@@ -25,8 +25,6 @@ uniform float bay_width : hint_range(1.0, 30.0) = 9.0;
 /// Skyline height above the quad's bottom edge, meters, and its variation between bays.
 uniform float height : hint_range(1.0, 100.0) = 30.0;
 uniform float height_variation : hint_range(0.0, 1.0) = 0.3;
-/// Share of the biome haze mixed into the silhouette (farther planes get more).
-uniform float haze : hint_range(0.0, 1.0) = 0.5;
 /// Mist rising from below: how high it reaches, meters, and how thick it is at the bottom.
 uniform float mist_height : hint_range(0.0, 60.0) = 14.0;
 uniform float mist : hint_range(0.0, 1.0) = 0.6;
@@ -239,17 +237,19 @@ void fragment() {
 	}
 
 	vec3 haze_color = srgb_to_linear(biome_haze.rgb);
-	vec3 body = mix(srgb_to_linear(biome_backdrop.rgb), haze_color, haze);
+	vec3 body = srgb_to_linear(biome_backdrop.rgb);
 	float m = (1.0 - smoothstep(0.0, mist_height, p.y)) * mist;
 	body = mix(body, haze_color * 1.15, m);
 	vec3 light = mix(srgb_to_linear(biome_shaft.rgb), haze_color, light_haze) * window_light * lit;
 	vec3 color = mix(body, mix(body, light, 1.0 - m * 0.7), opening * lit);
 	// Smoke is the haze thickened: it veils what stands behind and fades into the sky.
 	color = mix(color, haze_color * 0.9, smoke * (1.0 - solid)) * shade;
+	// Sunk into the layer's one air by its distance, as the Environment's fog sinks everything else (lib/air).
+	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	color = mix(color, haze_color, air_murk(world, length(VERTEX)));
 	// Seen through a room's water, it sinks into it (lib/water).
 	vec3 uw_color;
 	float uw_light;
-	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float uw_murk = underwater_at(world, CAMERA_POSITION_WORLD, uw_color, uw_light);
 	// The shafts' lit air in front of it (lib/air), over what solid it shows.
 	color += shaft_air(world, CAMERA_POSITION_WORLD, TIME) * solid;

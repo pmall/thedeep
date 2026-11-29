@@ -6,7 +6,6 @@
 
 #include "res://assets/shaders/lib/noise.gdshaderinc"
 #include "res://assets/shaders/lib/palette.gdshaderinc"
-#include "res://assets/shaders/lib/haze.gdshaderinc"
 #include "res://assets/shaders/lib/surface.gdshaderinc"
 #include "res://assets/shaders/lib/water.gdshaderinc"
 #include "res://assets/shaders/lib/air.gdshaderinc"
@@ -197,7 +196,6 @@ void vertex() {
 	AO = 1.0 - r.cavity * 0.6; \
 	AO_LIGHT_AFFECT = 0.25; \
 	NORMAL = n; \
-	HAZE \
 	AIR \
 	UNDERWATER \
 	SPECULAR *= uw_keep;

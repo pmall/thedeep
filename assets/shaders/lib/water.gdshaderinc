@@ -163,7 +163,7 @@ vec3 waterline_at(vec3 p, vec3 eye, out float shade) {
 	return srgb_to_linear(biome_caustic.rgb) * WATERLINE_STRENGTH * line * touches;
 }
 
-// At the end of fragment(), after ALBEDO and EMISSION (and HAZE): sinks the surface into the water and draws its
+// At the end of fragment(), after ALBEDO and EMISSION (and AIR): sinks the surface into the water and draws its
 // waterline. Leaves `uw_keep`, the share of its own light the surface keeps, for the shader to scale what else it lights
 // (SPECULAR, CLEARCOAT, RIM).
 #define UNDERWATER \

@@ -37,10 +37,8 @@ uniform float film : hint_range(0.0, 1.0) = 0.12;
 uniform float reflectance : hint_range(0.0, 1.0) = 0.04;
 /// How much of the biome's water tint the surface takes where it reflects (under the probe's picture).
 uniform float sky_tint : hint_range(0.0, 1.0) = 0.55;
-/// Aerial haze over open water behind the play plane (share per meter past z = -2, capped at `haze_max`), and how many meters
-/// before its far back edge (`bounds.y`) the surface dissolves into the mist.
-uniform float haze_per_meter : hint_range(0.0, 0.1) = 0.032;
-uniform float haze_max : hint_range(0.0, 0.95) = 0.72;
+/// How many meters before its far back edge (`bounds.y`) open water dissolves into the mist; behind the play plane it sinks
+/// into the layer's one air like everything else (lib/air's air_murk: the surface is fog_disabled, its alpha its own).
 uniform float back_fade : hint_range(0.0, 12.0) = 5.0;
 group_uniforms;
 
@@ -88,8 +86,7 @@ void fragment() {
 	vec3 surface = deep * sunk * (1.0 - fresnel) + reflected * fresnel;
 	float alpha = 1.0 - (1.0 - sunk) * (1.0 - fresnel);
 	if (open_back > 0.5) {
-		float behind = max(-v_world_pos.z - 2.0, 0.0);
-		float hz = clamp(behind * haze_per_meter, 0.0, haze_max);
+		float hz = air_murk(v_world_pos, length(VERTEX));
 		vec3 haze_color = srgb_to_linear(biome_haze.rgb);
 		surface = mix(surface, haze_color * alpha, hz);
 		float edge = smoothstep(0.0, max(back_fade, 0.01), v_world_pos.z - bounds.y);

@@ -9,15 +9,14 @@ namespace TheDeep;
 /// The architecture behind a room (built by <see cref="RoomStage"/>): rows of structures at a few depths behind the play
 /// plane (<see cref="Rows"/>, <see cref="BackdropRowSpec.Defaults"/> unless set), laid out by <see cref="BackdropLayout"/>
 /// in the depth layer's <see cref="BackdropStyle"/>, so the haze has naves, stacks, foundries or machinery in it that recede
-/// with real parallax. Each row sinks into the layer's murk by its depth (<see cref="BackdropVeil"/>, as the instance
-/// uniform <c>veil</c> of architecture.gdshader), darker and hazier than the play plane, and fills the view at its depth
+/// with real parallax. Each row sinks into the layer's one air by its depth (<see cref="LayerAir"/>, the Environment's fog),
+/// darker and hazier than the play plane, and fills the view at its depth
 /// (<see cref="ViewDistance"/>) so its ends never show. Each row draws each kind of piece as one <see cref="MultiMesh"/>: a
 /// handful of draw calls per row. Visual only (no collision, no shadows); the pieces are kit meshes and the materials
 /// exported, so both stay swappable. Deterministic for a given <see cref="Seed"/>.
 /// </summary>
 public partial class BackdropArchitecture : Node3D
 {
-    private static readonly StringName VeilParameter = "veil";
 
     private static readonly NaveBackdropSpec Nave = NaveBackdropSpec.Default;
 
@@ -104,7 +103,6 @@ public partial class BackdropArchitecture : Node3D
             list.Add(p);
         }
 
-        float veil = BackdropVeil.Amount(depth);
         foreach (((BackdropPiece piece, int length), List<BackdropPlacement> placements) in groups)
         {
             var multimesh = new MultiMesh
@@ -126,7 +124,6 @@ public partial class BackdropArchitecture : Node3D
                 GIMode = GeometryInstance3D.GIModeEnum.Disabled,
                 Position = new Vector3(0f, 0f, -depth),
             }.Named($"Row{index}{piece}{(length > 0 ? length : "")}");
-            instance.SetInstanceShaderParameter(VeilParameter, veil);
             AddChild(instance);
         }
     }

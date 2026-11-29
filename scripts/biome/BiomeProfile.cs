@@ -102,11 +102,8 @@ public partial class BiomeProfile : Resource
     /// </summary>
     [Export(PropertyHint.Range, "0,1")] public float ShaftLight { get; set; } = 1f;
 
-    /// <summary>The murk's color: what depth fog and mist veil things in (the Environment's fog light color).</summary>
-    [ExportGroup("Fog")]
-    [Export] public Color FogColor { get; set; } = new(0.5f, 0.5f, 0.6f);
-
     /// <summary>The most depth fog, however far (1 hides what is far entirely).</summary>
+    [ExportGroup("Fog")]
     [Export] public float FogDensity { get; set; } = 1f;
 
     /// <summary>
@@ -126,7 +123,10 @@ public partial class BiomeProfile : Resource
     /// <summary>How fast the mist thickens below <see cref="MistTop"/>, per meter (the Environment's height fog density); 0 for none.</summary>
     [Export(PropertyHint.Range, "0,0.5")] public float MistDensity { get; set; }
 
-    /// <summary>The far distance's color: backdrop skylines sink into it (they do their own haze).</summary>
+    /// <summary>
+    /// The layer's haze: the hue of its one air, what everything behind the play plane sinks into with depth and height
+    /// (<see cref="Murk"/>, the Environment's fog, mirrored by every shader that fogs itself: lib/air).
+    /// </summary>
     [Export] public Color HazeColor { get; set; } = new(0.5f, 0.5f, 0.6f);
 
     [ExportGroup("Grading")]
@@ -233,8 +233,7 @@ public partial class BiomeProfile : Resource
         RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeMolten, Molten);
         RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeMoltenHot, MoltenHot);
         RenderingServer.GlobalShaderParameterSet(ShaderGlobals.GlyphWhiten, GlyphWhiten);
-        RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeHaze, HazeColor);
-        RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeBackdropVeil, BackdropVeilColor);
+        RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeHaze, Murk);
         RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeShaft, ShaftColor);
         RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeWater, WaterTint);
         RenderingServer.GlobalShaderParameterSet(ShaderGlobals.BiomeWaterDeep, WaterDeep);
@@ -246,7 +245,7 @@ public partial class BiomeProfile : Resource
         environment.BackgroundColor = Background;
         environment.AmbientLightColor = AmbientColor;
         environment.AmbientLightEnergy = AmbientEnergy;
-        environment.FogLightColor = FogColor;
+        environment.FogLightColor = Murk;
         environment.FogDensity = FogDensity;
         environment.FogDepthCurve = FogDepthCurve;
         ApplyDepthFog(environment, cameraDistance);
@@ -333,8 +332,8 @@ public partial class BiomeProfile : Resource
         }
     }
 
-    /// <summary>The murk the architecture behind a room sinks into (<see cref="BackdropVeil.Color"/>): the haze, darker than the rock.</summary>
-    public Color BackdropVeilColor
+    /// <summary>The color of the layer's one air (<see cref="BackdropVeil.Color"/>): its haze, kept darker than its rock.</summary>
+    public Color Murk
     {
         get
         {
@@ -358,12 +357,12 @@ public partial class BiomeProfile : Resource
             (nameof(KeyColor), KeyColor.ToCore()),
             (nameof(LampColor), LampColor.ToCore()),
             (nameof(ShaftColor), ShaftColor.ToCore()),
-            (nameof(FogColor), FogColor.ToCore()),
             (nameof(HazeColor), HazeColor.ToCore()),
             (nameof(Background), Background.ToCore()),
             (nameof(ParticleTint), ParticleTint.ToCore()),
             (nameof(CausticColor), CausticColor.ToCore()),
         ],
+        Air = new LayerAir(FogDepthBegin, FogDepthEnd, FogDepthCurve, FogDensity),
         Key = KeyEnergy,
         Fill = AmbientEnergy * BiomeRules.Value(AmbientColor.ToCore()),
         Shares = [(nameof(Frost), Frost), (nameof(Masonry), Masonry), (nameof(ShaftLight), ShaftLight), (nameof(Vignette), Vignette)],

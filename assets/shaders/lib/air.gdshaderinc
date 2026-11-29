@@ -8,7 +8,7 @@
 // beam and the pool it lights are one light, inside a fainter halo, with a few broad, still bands of brighter air; along
 // it, it eases in below the light, dims with distance and fades out over its last meters; it dies just under a water
 // surface. Smooth math only: the one motion is a slow breath.
-// Needs lib/palette and lib/water. Usage, in a lit shader at the end of fragment(), after HAZE and before UNDERWATER: `AIR`;
+// Needs lib/palette and lib/water. Usage, in a lit shader at the end of fragment(), before UNDERWATER: `AIR`;
 // an unshaded or unfogged one adds `shaft_air(world, CAMERA_POSITION_WORLD, TIME)` to its color.
 // Every name here starts with air_: a shader's own uniform of the same name (a material's `rim`) would take a local's place.
 
@@ -132,6 +132,12 @@ float air_fog_keep(vec3 air_p, float air_dist) {
 	float air_depth_fog = pow(smoothstep(air_fog.x, air_fog.y, air_dist), air_fog.z) * air_fog.w;
 	float air_low = abs(air_mist.y) >= 0.0001 ? 1.0 - exp(min(0.0, (air_p.y - air_mist.x) * air_mist.y)) : 0.0;
 	return 1.0 - max(air_depth_fog, air_low);
+}
+
+// How much of the layer's one air (biome_haze, its murk) veils the point `p` seen `dist` meters away: what the Environment's
+// fog gives a fogged surface there, for the shaders that fog themselves (the skylines, the open water).
+float air_murk(vec3 air_p, float air_dist) {
+	return 1.0 - air_fog_keep(air_p, air_dist);
 }
 
 // The shafts' air for a lit surface: added to its emission, which the Environment's fog then veils as it veils the surface;
