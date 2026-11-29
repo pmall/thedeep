@@ -6,8 +6,8 @@ The owner's plan and the open items, in order, opened by where the work stands. 
 
 - **Stage:** A, the prototype (`docs/roadmap.md#stage-prototype`).
 - **Current item:** the pilgrim, from zero (`docs/roadmap.md#pilgrim`).
-- **Next step:** the owner judges the light (`docs/roadmap.md#graphic-flaws`); then the owner judges the painted pilgrim in `painted-riso` (`docs/roadmap.md#look-presets`), to blend the pilgrim into the drawn look (`docs/roadmap.md#drawn-look`); then a new way to animate (`docs/roadmap.md#animation-method`), proven first on the run alone.
-- **Waiting on the owner:** sign-off on the painted pilgrim in `painted-riso`; a look at the new light shafts (`docs/roadmap.md#graphic-flaws`); then the stage's sign-off play: `docs/roadmap.md#to-play`.
+- **Next step:** the owner judges the painted pilgrim in `painted-riso` (`docs/roadmap.md#look-presets`), to blend the pilgrim into the drawn look (`docs/roadmap.md#drawn-look`); then a new way to animate (`docs/roadmap.md#animation-method`), proven first on the run alone.
+- **Waiting on the owner:** sign-off on the painted pilgrim in `painted-riso`; then the stage's sign-off play: `docs/roadmap.md#to-play`.
 
 ## The plan <a id="direction"></a>
 
@@ -40,7 +40,6 @@ The open items, in order (owner: the world, its bricks and its look are finished
 
    1. **The pilgrim blended into the drawing** <a id="look-presets"></a>: the world's look narrowed to `painted-riso`; under banded looks (`WorldBands`), the pilgrim shares `lib/look`'s stepped light, figure-scale brushwork, pigment-grounded plates vs. deep-ink undersuit, muted trims, warm-paper hair and hand-wavering ink outline with no emissive edge halo or rim, awaiting the owner's play (`docs/roadmap.md#to-play`).
    2. Bring what is still smooth into the same drawing (the skylines, the fog, the water, the particles, the machines' shells).
-   3. **One light model** <a id="graphic-flaws"></a>, in every look (the cause, agreed with the owner: [LIGHT-DIAGNOSTIC.md](../LIGHT-DIAGNOSTIC.md)): the shafts are lit air behind the play plane, the light is painted (`docs/art-direction.md#light-ratio`) and all behind the play plane sinks into one air (`docs/art-direction.md#midground`). Awaiting the owner's look (`docs/roadmap.md#to-play`).
 
    Once the owner keeps it, it becomes the game's look: on by default, and `docs/art-direction.md` rewritten to it.
 
@@ -56,7 +55,6 @@ The open items, in order (owner: the world, its bricks and its look are finished
 **To play** <a id="to-play"></a>: what the owner's eye alone can judge, each line deleted once they have said. An item closes on what the agent can verify; the owner's word reopens it.
 
 - The drawn looks (`docs/roadmap.md#look-presets`): `godot --path . -- --room DrownedHall --abilities all --look painted-riso`, F9 cycling the presets (the name prints in the console), F6 the biome. Say whether the riso trace in `painted-riso` is subtle enough, and what the pilgrim should become to belong in it; also `--room Slag` for the volcanic layer.
-- The light (`docs/roadmap.md#graphic-flaws`): `godot --path . -- --room DrownedHall --abilities all --look painted-riso`, at x 53 under the east ledges and in the wide hall; F6 cycles the layers, and `--room Heart`, `--room Calving`, `--world sequel --room Beacon` show the others. Say whether the shafts read as light falling behind the room, whether shade reads as a color, and whether the mist behind feels like one air with depth.
 - The transitions: `godot --path . -- --room Nave --abilities all` (west and east doorways, the hatch down to the Cistern); the Brink's leap, `--room Brink`. Every doorway now stands in a wall its brick builds (most were never looked at): say where one reads wrong.
 - The gates that speak (`docs/gameplay.md#gate-says`): `--room Ashfall --abilities none` (the Pyre's door names its litany and the Belfry as soon as it is on screen, the heat's line read after it), `--room Narthex` (the Sacristy door), `--room Kiln` (its gate). Say whether the lines come too early, too late or too fast.
 - The law breaks (`docs/gameplay.md#law-act`): `--room Brink --abilities all`, walk into the law, then hold the prompt. Say whether the hold's length and the refusal read right.

@@ -7,7 +7,7 @@ namespace TheDeep;
 
 /// <summary>
 /// Visual-only containment behind play-plane liquid troughs (<see cref="SlagBody"/> and narrow swum <see cref="WaterBody"/> pools),
-/// so a channel cut into the play plane never ends in open air behind <see cref="PlayPlane.Back"/> (docs/roadmap.md#graphic-flaws).
+/// so a channel cut into the play plane never ends in open air behind <see cref="PlayPlane.Back"/> (docs/art-direction.md#midground).
 /// Inherits the look and lip height of the flanking play-plane blocks (as <see cref="SeamEnd"/> does), adds no collision, and leaves
 /// gameplay bounds and <see cref="GroundRules"/> untouched.
 /// </summary>
