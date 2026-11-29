@@ -11,7 +11,7 @@
 [ext_resource type="Material" path="res://assets/materials/architecture_metal.tres" id="9_metal"]
 [ext_resource type="Material" path="res://assets/materials/architecture_glow.tres" id="10_glow"]
 [ext_resource type="Material" path="res://assets/materials/architecture_ice.tres" id="11_ice"]
-[ext_resource type="Material" path="res://assets/materials/light_shaft.tres" id="12_shaft"]
+[ext_resource type="Material" path="res://assets/materials/air_backstop.tres" id="12_air"]
 
 [node name="RoomStage" type="Node3D" node_paths=PackedStringArray("Environment", "KeyLight")]
 script = ExtResource("1_stage")
@@ -23,7 +23,7 @@ ArchitectureGlow = ExtResource("10_glow")
 ArchitectureIce = ExtResource("11_ice")
 FrameMaterial = ExtResource("7_fore")
 Dust = ExtResource("8_dust")
-ShaftMaterial = ExtResource("12_shaft")
+AirBackstop = ExtResource("12_air")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("2_env")

@@ -11,6 +11,7 @@ render_mode blend_premul_alpha, depth_draw_always, cull_back, fog_disabled, spec
 #include "res://assets/shaders/lib/noise.gdshaderinc"
 #include "res://assets/shaders/lib/palette.gdshaderinc"
 #include "res://assets/shaders/lib/water.gdshaderinc"
+#include "res://assets/shaders/lib/air.gdshaderinc"
 
 /// The body's floor (world Y), set by the WaterBody.
 instance uniform float floor_y = -1e4;
@@ -101,6 +102,8 @@ void fragment() {
 	ALBEDO = vec3(0.0);
 	// Premultiplied: what the surface adds over the scene, and how much of the scene it hides.
 	EMISSION = surface;
+	// The shafts' lit air in front of it (lib/air), unfogged as the water itself is.
+	EMISSION += shaft_air((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD, TIME);
 	ALPHA = alpha;
 	ROUGHNESS = 0.02;
 	METALLIC = 0.0;

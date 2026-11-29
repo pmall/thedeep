@@ -14,9 +14,9 @@ render_mode unshaded, blend_mix, depth_draw_never, cull_back, fog_disabled, shad
 #include "res://assets/shaders/lib/noise.gdshaderinc"
 #include "res://assets/shaders/lib/palette.gdshaderinc"
 #include "res://assets/shaders/lib/water.gdshaderinc"
+#include "res://assets/shaders/lib/air.gdshaderinc"
 
 global uniform vec4 biome_haze;
-global uniform vec4 biome_shaft;
 
 uniform int style : hint_enum("Cathedral", "Server halls", "Foundry", "Machinery", "Crags") = 0;
 uniform int seed = 0;
@@ -249,7 +249,10 @@ void fragment() {
 	// Seen through a room's water, it sinks into it (lib/water).
 	vec3 uw_color;
 	float uw_light;
-	float uw_murk = underwater_at((INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz, CAMERA_POSITION_WORLD, uw_color, uw_light);
+	vec3 world = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float uw_murk = underwater_at(world, CAMERA_POSITION_WORLD, uw_color, uw_light);
+	// The shafts' lit air in front of it (lib/air), over what solid it shows.
+	color += shaft_air(world, CAMERA_POSITION_WORLD, TIME) * solid;
 	ALBEDO = mix(color * uw_light, uw_color, uw_murk);
 	ALPHA = max(solid, smoke * 0.7);
 }

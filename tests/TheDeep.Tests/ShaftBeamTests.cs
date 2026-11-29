@@ -35,26 +35,18 @@ public class ShaftBeamTests
     }
 
     [Fact]
-    public void TheStripFacesTheCameraWidensWithTheConeAndStaysInFrontOfTheBackWall()
+    public void ALeaningBeamMeasuresItsLengthAlongItsAxis()
     {
-        var origin = new Vector3(0f, 40f, -12f);
-        var direction = Vector3.Normalize(new Vector3(0.3f, -1f, 0.3f));
-        BeamStrip strip = ShaftBeam.Build(origin, direction, MathF.PI / 18f, 30f, 1.5f, Vector3.UnitZ, -4f);
+        var direction = new Vector3(0f, -1f, 1f);
+        BeamVolume beam = ShaftBeam.Volume(new Vector3(0f, 10f, -6f), direction, 0.1f, 80f, 0f, [], 1.6f);
+        Assert.Equal(10f * MathF.Sqrt(2f), beam.Length, 3);
+        Assert.Equal(1f, beam.Axis.Length(), 4);
+    }
 
-        Assert.Equal((ShaftBeam.Rows + 1) * 2, strip.Positions.Length);
-        Assert.Equal(new Vector2(30f, 1.5f), strip.Shape);
-        for (int row = 0; row <= ShaftBeam.Rows; row++)
-        {
-            Vector3 left = strip.Positions[row * 2], right = strip.Positions[row * 2 + 1];
-            Assert.Equal(left.Z, right.Z, 4); // the width runs across the view, not in depth
-            Assert.True(origin.Z + left.Z >= -4.001f, "never behind the deepest plane");
-        }
-
-        float first = Vector3.Distance(strip.Positions[0], strip.Positions[1]);
-        float last = Vector3.Distance(strip.Positions[^2], strip.Positions[^1]);
-        Assert.Equal(2f * 30f * MathF.Tan(MathF.PI / 18f) * 1.5f, last, 3);
-        Assert.True(first < 1f, "a narrow ray at the light");
-        Assert.Equal(1f, strip.Uvs[^1].Y);
-        Assert.Equal(-1f, strip.Uvs[0].X);
+    [Fact]
+    public void TheHaloWidensWithTheCone()
+    {
+        BeamVolume beam = ShaftBeam.Volume(Vector3.Zero, Down, MathF.PI / 18f, 30f, -100f, [], 1.5f);
+        Assert.Equal(30f * MathF.Tan(MathF.PI / 18f) * 1.5f, beam.EndRadius, 3);
     }
 }

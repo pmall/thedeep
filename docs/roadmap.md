@@ -6,8 +6,8 @@ The owner's plan and the open items, in order, opened by where the work stands. 
 
 - **Stage:** A, the prototype (`docs/roadmap.md#stage-prototype`).
 - **Current item:** the pilgrim, from zero (`docs/roadmap.md#pilgrim`).
-- **Next step:** the owner judges the painted pilgrim in `painted-riso` (`docs/roadmap.md#look-presets`), to blend the pilgrim into the drawn look (`docs/roadmap.md#drawn-look`); then a new way to animate (`docs/roadmap.md#animation-method`), proven first on the run alone.
-- **Waiting on the owner:** sign-off on the painted pilgrim in `painted-riso`, then the stage's sign-off play: `docs/roadmap.md#to-play`.
+- **Next step:** the light, made one model (`docs/roadmap.md#graphic-flaws`, owner: before the rest): its painted light ratio, then one air. Then the owner judges the painted pilgrim in `painted-riso` (`docs/roadmap.md#look-presets`), to blend the pilgrim into the drawn look (`docs/roadmap.md#drawn-look`); then a new way to animate (`docs/roadmap.md#animation-method`), proven first on the run alone.
+- **Waiting on the owner:** sign-off on the painted pilgrim in `painted-riso`; a look at the new light shafts (`docs/roadmap.md#graphic-flaws`); then the stage's sign-off play: `docs/roadmap.md#to-play`.
 
 ## The plan <a id="direction"></a>
 
@@ -40,7 +40,7 @@ The open items, in order (owner: the world, its bricks and its look are finished
 
    1. **The pilgrim blended into the drawing** <a id="look-presets"></a>: the world's look narrowed to `painted-riso`; under banded looks (`WorldBands`), the pilgrim shares `lib/look`'s stepped light, figure-scale brushwork, pigment-grounded plates vs. deep-ink undersuit, muted trims, warm-paper hair and hand-wavering ink outline with no emissive edge halo or rim, awaiting the owner's play (`docs/roadmap.md#to-play`).
    2. Bring what is still smooth into the same drawing (the skylines, the fog, the water, the particles, the machines' shells).
-   3. **Lighting flaw the owner saw** <a id="graphic-flaws"></a>, in every look, not a look's problem: the light is too on or off, and it cuts surfaces in half like a curtain, a geometric cone no real light makes (the Drowned Hall under the east ledges, x 52–55: `captures/2026-11-27_21-05-59.png`, `captures/2026-11-27_21-19-06.png`). The light wants its root cause found on the owner's screenshots and agreed with the owner before any change: adjusting values (the shafts' energy, rim, shadow blur; stepping only a face's turn) did not touch it.
+   3. **One light model** <a id="graphic-flaws"></a>, in every look (the cause, agreed with the owner: [LIGHT-DIAGNOSTIC.md](../LIGHT-DIAGNOSTIC.md)). In order: the beams as lit air in a layer behind the play plane, the spots' rims soft so a beam and its pool are one light (`ShaftAir`, `lib/air`; awaiting the owner's look: `docs/roadmap.md#to-play`); a painted light ratio, shade a color and never black (more ambient against the key, about 3:1 between lit and turned faces); one air, the five veils (depth fog, mist, `lib/haze`, `BackdropVeil`, the skylines' haze) made one function of depth and height in one color per layer, lit where a shaft crosses it.
 
    Once the owner keeps it, it becomes the game's look: on by default, and `docs/art-direction.md` rewritten to it.
 
@@ -56,6 +56,7 @@ The open items, in order (owner: the world, its bricks and its look are finished
 **To play** <a id="to-play"></a>: what the owner's eye alone can judge, each line deleted once they have said. An item closes on what the agent can verify; the owner's word reopens it.
 
 - The drawn looks (`docs/roadmap.md#look-presets`): `godot --path . -- --room DrownedHall --abilities all --look painted-riso`, F9 cycling the presets (the name prints in the console), F6 the biome. Say whether the riso trace in `painted-riso` is subtle enough, and what the pilgrim should become to belong in it; also `--room Slag` for the volcanic layer.
+- The light shafts (`docs/roadmap.md#graphic-flaws`): `godot --path . -- --room DrownedHall --abilities all --look painted-riso`, at x 53 under the east ledges and in the wide hall. Say whether the beams read as light falling behind the room, too strong or too faint, and whether anything still looks cut or veiled.
 - The transitions: `godot --path . -- --room Nave --abilities all` (west and east doorways, the hatch down to the Cistern); the Brink's leap, `--room Brink`. Every doorway now stands in a wall its brick builds (most were never looked at): say where one reads wrong.
 - The gates that speak (`docs/gameplay.md#gate-says`): `--room Ashfall --abilities none` (the Pyre's door names its litany and the Belfry as soon as it is on screen, the heat's line read after it), `--room Narthex` (the Sacristy door), `--room Kiln` (its gate). Say whether the lines come too early, too late or too fast.
 - The law breaks (`docs/gameplay.md#law-act`): `--room Brink --abilities all`, walk into the law, then hold the prompt. Say whether the hold's length and the refusal read right.

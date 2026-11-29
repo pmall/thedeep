@@ -356,7 +356,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 11
-spot_angle_attenuation = 2
+spot_angle_attenuation = 0.5
 
 ; onto the praying Votaries
 [node name="Balcony" type="SpotLight3D" parent="Shafts"]
@@ -367,7 +367,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 8
-spot_angle_attenuation = 2
+spot_angle_attenuation = 0.5
 
 ; onto the west ledge at the doorway
 [node name="Ledge" type="SpotLight3D" parent="Shafts"]
@@ -378,7 +378,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 9
-spot_angle_attenuation = 2
+spot_angle_attenuation = 0.5
 
 [node name="Glyphs" type="Node3D" parent="."]
 

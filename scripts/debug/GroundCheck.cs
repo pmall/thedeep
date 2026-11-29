@@ -61,7 +61,7 @@ internal sealed class GroundCheck
                      "a seam frame owns its column (docs/gameplay.md#seam-rule)");
         }
 
-        foreach (MeshInstance3D mesh in room.Descendants<Node>().OfType<MeshInstance3D>().Where(m => m.Mesh is not null && m.IsVisibleInTree() && m is not LightShaft))
+        foreach (MeshInstance3D mesh in room.Descendants<Node>().OfType<MeshInstance3D>().Where(m => m.Mesh is not null && m.IsVisibleInTree()))
         {
             if (Ancestors(mesh).Any(n => n is CollisionObject3D or WaterBody or HeatColumn or SlagBody or IWalkedThrough) || mesh.Children().Any(n => n is CollisionObject3D))
             {

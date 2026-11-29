@@ -85,6 +85,14 @@ public static class ShaderGlobals
     public static readonly StringName BiomeBackdropVeil = "biome_backdrop_veil";
     /// <summary>The color of the room's light shafts (<see cref="BiomeProfile.ShaftColor"/>).</summary>
     public static readonly StringName BiomeShaft = "biome_shaft";
+    /// <summary>Each of lib/air's shaft slots: its apex and cone, its axis and length, its look (<see cref="ShaftAir"/>).</summary>
+    public static readonly StringName[] ShaftAirApex = ["shaft_air_apex_0", "shaft_air_apex_1", "shaft_air_apex_2", "shaft_air_apex_3"];
+    public static readonly StringName[] ShaftAirAxis = ["shaft_air_axis_0", "shaft_air_axis_1", "shaft_air_axis_2", "shaft_air_axis_3"];
+    public static readonly StringName[] ShaftAirLook = ["shaft_air_look_0", "shaft_air_look_1", "shaft_air_look_2", "shaft_air_look_3"];
+    /// <summary>The room's depth fog as the Environment draws it: begin, end, curve, density (<see cref="BiomeProfile"/>, lib/air).</summary>
+    public static readonly StringName AirFog = "air_fog";
+    /// <summary>The room's mist as the Environment draws it: its top and its density per meter (<see cref="BiomeProfile"/>, lib/air).</summary>
+    public static readonly StringName AirMist = "air_mist";
     /// <summary>The water's tint near its surface (<see cref="BiomeProfile.WaterTint"/>).</summary>
     public static readonly StringName BiomeWater = "biome_water";
     /// <summary>The water's color with depth (<see cref="BiomeProfile.WaterDeep"/>).</summary>

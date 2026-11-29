@@ -204,7 +204,7 @@ light_energy = 2.5
 omni_range = 11.0
 shadow_enabled = true
 
-; Light shafts: spot lights high behind the room, seen in the volumetric fog and cut by the arcade's shadows.
+; Light shafts: spot lights high behind the room, their beams lit air behind the play plane (ShaftAir).
 [node name="Shafts" type="Node3D" parent="."]
 
 ; from the upper left, down through the gallery and the arcade onto the platforms
@@ -216,9 +216,9 @@ shadow_enabled = true
 spot_range = 80.0
 spot_attenuation = 0.25
 spot_angle = 11.0
-spot_angle_attenuation = 2.0
+spot_angle_attenuation = 0.5
 
-; out of frame under the light, casting shadows only: cuts the arcade shaft into rays
+; out of frame under the light, casting shadows only: cuts the arcade shaft's light on the platforms into rays
 [node name="Tracery" type="MeshInstance3D" parent="Shafts"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 36, -13)
 mesh = SubResource("Tracery")
@@ -233,7 +233,7 @@ shadow_enabled = true
 spot_range = 70.0
 spot_attenuation = 0.25
 spot_angle = 9.0
-spot_angle_attenuation = 2.0
+spot_angle_attenuation = 0.5
 
 ; The drowned back of the hall: water from the play floor's back edge (Z = -2) to the far wall, 1.25 m
 ; over the sunken back floor; the racks, piers and wrecks stand in it.

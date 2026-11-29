@@ -340,6 +340,62 @@ biome_shaft={
 "type": "color",
 "value": Color(1, 1, 1, 1)
 }
+air_fog={
+"type": "vec4",
+"value": Vector4(0, 0, 1, 0)
+}
+air_mist={
+"type": "vec2",
+"value": Vector2(0, 0)
+}
+shaft_air_apex_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_axis_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_look_0={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_apex_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_axis_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_look_1={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_apex_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_axis_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_look_2={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_apex_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_axis_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+shaft_air_look_3={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
 biome_water={
 "type": "color",
 "value": Color(0.3, 0.32, 0.4, 1)

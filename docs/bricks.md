@@ -17,7 +17,7 @@ All ready.
 - `WallDressing`
 - `Colonnade`, `RackRow`, `Spinner`
 - Kit meshes (`scripts/kit/`)
-- Light shafts (`Room.Shafts`, `LightShaft`), lamps, glyph lights (`Room`)
+- Light shafts (`Room.Shafts`, `ShaftAir`), lamps, glyph lights (`Room`)
 - The vignette (`scenes/camera/Vignette.tscn`; its strength and color per `BiomeProfile`)
 - `AmbientParticles`
 - `WaterBody` (scenery)

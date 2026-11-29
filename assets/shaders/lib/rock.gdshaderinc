@@ -9,6 +9,7 @@
 #include "res://assets/shaders/lib/haze.gdshaderinc"
 #include "res://assets/shaders/lib/surface.gdshaderinc"
 #include "res://assets/shaders/lib/water.gdshaderinc"
+#include "res://assets/shaders/lib/air.gdshaderinc"
 #include "res://assets/shaders/lib/frost.gdshaderinc"
 #include "res://assets/shaders/lib/look.gdshaderinc"
 #include "res://assets/shaders/lib/dirt.gdshaderinc"
@@ -197,5 +198,6 @@ void vertex() {
 	AO_LIGHT_AFFECT = 0.25; \
 	NORMAL = n; \
 	HAZE \
+	AIR \
 	UNDERWATER \
 	SPECULAR *= uw_keep;

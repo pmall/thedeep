@@ -11,6 +11,7 @@ render_mode cull_back;
 #include "res://assets/shaders/lib/palette.gdshaderinc"
 #include "res://assets/shaders/lib/haze.gdshaderinc"
 #include "res://assets/shaders/lib/water.gdshaderinc"
+#include "res://assets/shaders/lib/air.gdshaderinc"
 #include "res://assets/shaders/lib/frost.gdshaderinc"
 #include "res://assets/shaders/lib/look.gdshaderinc"
 #include "res://assets/shaders/lib/dirt.gdshaderinc"
@@ -71,6 +72,7 @@ void fragment() {
 	HAZE
 	ALBEDO *= 1.0 - veil;
 	EMISSION = EMISSION * (1.0 - veil) + srgb_to_linear(biome_backdrop_veil.rgb) * veil * paper;
+	AIR
 	UNDERWATER
 	RIM *= uw_keep;
 }

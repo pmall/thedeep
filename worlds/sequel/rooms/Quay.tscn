@@ -144,7 +144,7 @@ shadow_enabled = true
 spot_range = 80
 spot_attenuation = 0.25
 spot_angle = 10
-spot_angle_attenuation = 2
+spot_angle_attenuation = 0.5
 
 [node name="Lamps" type="Node3D" parent="."]
 

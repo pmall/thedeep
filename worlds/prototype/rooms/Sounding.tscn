@@ -319,7 +319,7 @@ shadow_enabled = true
 spot_range = 70
 spot_attenuation = 0.25
 spot_angle = 7
-spot_angle_attenuation = 2
+spot_angle_attenuation = 0.5
 
 [node name="Hall" type="SpotLight3D" parent="Shafts"]
 transform = Transform3D(-0.7071, 0.6288, -0.3234, 0, 0.4573, 0.8893, 0.7071, 0.6288, -0.3234, 44, 38, -12)
@@ -329,7 +329,7 @@ shadow_enabled = true
 spot_range = 70
 spot_attenuation = 0.25
 spot_angle = 10
-spot_angle_attenuation = 2
+spot_angle_attenuation = 0.5
 
 [node name="Lamps" type="Node3D" parent="."]
 

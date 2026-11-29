@@ -252,6 +252,8 @@ public partial class BiomeProfile : Resource
         ApplyDepthFog(environment, cameraDistance);
         environment.FogHeight = floorY + MistTop;
         environment.FogHeightDensity = MistDensity;
+        RenderingServer.GlobalShaderParameterSet(ShaderGlobals.AirMist, new Vector2(floorY + MistTop, MistDensity));
+        PushAirFog(environment);
         environment.TonemapExposure = Exposure;
         environment.AdjustmentEnabled = true;
         environment.AdjustmentBrightness = Brightness;
@@ -302,7 +304,18 @@ public partial class BiomeProfile : Resource
         {
             environment.FogDepthEnd = end;
         }
+        else if (environment.FogDepthBegin == begin)
+        {
+            return;
+        }
+
+        PushAirFog(environment);
     }
+
+    /// <summary>The depth fog as lib/air reads it (<see cref="ShaderGlobals.AirFog"/>), so the shafts' air stays out of it.</summary>
+    private static void PushAirFog(Environment environment) =>
+        RenderingServer.GlobalShaderParameterSet(
+            ShaderGlobals.AirFog, new Vector4(environment.FogDepthBegin, environment.FogDepthEnd, environment.FogDepthCurve, environment.FogDensity));
 
     /// <summary>
     /// How far the faith glyphs take the accent toward white, so it never saturates decor (color means gameplay); the glyph

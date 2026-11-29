@@ -12,6 +12,7 @@ shader_type spatial;
 #include "res://assets/shaders/lib/haze.gdshaderinc"
 #include "res://assets/shaders/lib/surface.gdshaderinc"
 #include "res://assets/shaders/lib/water.gdshaderinc"
+#include "res://assets/shaders/lib/air.gdshaderinc"
 #include "res://assets/shaders/lib/frost.gdshaderinc"
 #include "res://assets/shaders/lib/look.gdshaderinc"
 // The drawn look's dirt stays light on metal, so the grip's pale metal still reads (docs/art-direction.md#midground).
@@ -223,6 +224,7 @@ void fragment() {
 	AO_LIGHT_AFFECT = 0.2;
 	NORMAL = n;
 	HAZE
+	AIR
 	UNDERWATER
 	CLEARCOAT *= uw_keep;
 	RIM *= uw_keep;

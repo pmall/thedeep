@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Godot;
 
 namespace TheDeep;
@@ -7,7 +6,7 @@ namespace TheDeep;
 /// The atmosphere stack every room repeats, as one shared piece (scenes/stage/RoomStage.tscn): the
 /// environment and key light, clear air in front of the play plane, the far backdrop (two skylines, the depth layer's
 /// own as its profile names them, and its architecture standing in the haze: <see cref="BackdropArchitecture"/>), the dark framing foreground above and below the play area, dust in the air,
-/// and the visible beam of each of the room's light shafts (<see cref="LightShaft"/>).
+/// and the lit air of the room's light shafts (<see cref="ShaftAir"/>).
 /// Everything is sized from the room's camera bounds when the room is ready (<see cref="Build"/>), so a
 /// room only states its layout and the few choices exported here. Deterministic for a given <see cref="Seed"/>.
 /// Visual only: nothing here touches gameplay. Room-specific lights (the shafts' spot lights, lamps), water and extra
@@ -61,6 +60,9 @@ public partial class RoomStage : Node3D
     /// <summary>This room's rows of architecture, nearest first; empty for its layer's (<see cref="BiomeProfile.ArchitectureRows"/>).</summary>
     [Export] public BackdropRowData[] ArchitectureRows { get; set; } = [];
 
+    /// <summary>The sheet behind everything that carries the shafts' lit air over the void (air_backstop.tres).</summary>
+    [Export] public Material AirBackstop { get; set; } = null!;
+
     /// <summary>Dark blurred silhouettes framing the screen, in front of the play plane (foreground.tres).</summary>
     [ExportGroup("Frame")]
     [Export] public Material FrameMaterial { get; set; } = null!;
@@ -80,10 +82,6 @@ public partial class RoomStage : Node3D
 
     [Export] public int Seed { get; set; } = 1;
 
-    /// <summary>The look of the light shafts' beams (light_shaft.tres).</summary>
-    [ExportGroup("Light")]
-    [Export] public Material ShaftMaterial { get; set; } = null!;
-
     /// <summary>Builds the stack for <paramref name="room"/>'s bounds. Called once by the room when it is ready.</summary>
     public void Build(Room room)
     {
@@ -94,6 +92,9 @@ public partial class RoomStage : Node3D
 
         _farSkyline = AddSkyline("FarSkyline", FarSkylineDepth, min.Y - Spec.FarSkylineBelow, size, centerX, Spec.FarSkylineMinHeight);
         _nearSkyline = AddSkyline("NearSkyline", NearSkylineDepth, min.Y - Spec.NearSkylineBelow, size, centerX, Spec.NearSkylineMinHeight);
+        MeshInstance3D backstop = AddSkyline("AirBackstop", FarSkylineDepth + BackstopBehind, min.Y - size.Y, size * 3f, centerX, 0f);
+        backstop.MaterialOverride = AirBackstop;
+        backstop.Visible = true;
 
         var depthRange = new Vector2(Spec.FrameDepthMin, Spec.FrameDepthMax);
         if (FrameBelow)
@@ -142,15 +143,11 @@ public partial class RoomStage : Node3D
             _dust = dust;
         }
 
-        List<SolidBox> solids = room.SolidBoxes();
-        foreach (Light3D light in room.Shafts)
-        {
-            if (light is SpotLight3D { LightVolumetricFogEnergy: > 0f } spot)
-            {
-                AddChild(new LightShaft { Light = spot, Material = ShaftMaterial, Solids = solids, FloorY = min.Y }.Named($"Beam{spot.NameText()}"));
-            }
-        }
+        ShaftAir.Show(room.Shafts, min.Y, room.SolidBoxes());
     }
+
+    /// <summary>How far behind the far skyline the air's backstop stands, meters.</summary>
+    private const float BackstopBehind = 10f;
 
     private BackdropArchitecture? _architecture;
     private AmbientParticles? _dust;
@@ -243,7 +240,7 @@ public partial class RoomStage : Node3D
         _underglow.LightEnergy = biome.UnderglowEnergy;
     }
 
-    /// <summary>A skyline's sheet, hidden until the biome gives it a look (<see cref="Restyle"/>).</summary>
+    /// <summary>A sheet `depth` behind the play plane as wide as the view there (a skyline's, hidden until the biome gives it a look: <see cref="Restyle"/>).</summary>
     private MeshInstance3D AddSkyline(string name, float depth, float bottom, Vector2 roomSize, float centerX, float minHeight)
     {
         float viewDistance = SideCamera.DefaultDistance + depth;
