@@ -1,13 +1,9 @@
-"""Contact sheets of the pilgrim's clips, rendered from the built export (build.py) so they show what the game imports.
+"""Renders turnarounds, close-ups, and animation contact sheets directly from assets/pilgrim/pilgrim.glb.
 
     blender --background --factory-startup --python art/pilgrim/preview.py -- OUT_DIR [--glb FILE] [--frames N] [CLIP ...]
-    blender ... preview.py -- OUT_DIR --turnaround CLIP    OUT_DIR/turnaround.png: the body on CLIP's first frame, close,
-                                                            from the front, three quarters, the side and the back
+    blender ... preview.py -- OUT_DIR --turnaround [CLIP]
 
-Writes OUT_DIR/<clip>.png for every clip (or those named): the top row from the side, as the game's camera sees the
-body, the bottom one from three quarters in front, each of N instants (10 by default) evenly over the clip, its time in seconds on it, on a ground with a
-mark every half meter, the camera following the clip's travel. Put OUT_DIR under lookdev/ (git-ignored, emptied when the work is done:
-instructions/testing.md#lookdev-clear).
+Outputs under OUT_DIR (place in lookdev/, emptied before finishing: instructions/testing.md#lookdev-clear).
 """
 
 import array
@@ -24,13 +20,11 @@ sys.path.insert(0, HERE)
 import body
 
 GLB = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'assets', 'pilgrim', 'pilgrim.glb')
-WIDTH, HEIGHT = 240, 330
+WIDTH, HEIGHT = 260, 340
 VIEWS = (
-    (Vector((-6.0, 0.0, 0.95)), True, Vector((-0.78, 1.0, -2.0)), 0.13),
-    (Vector((-3.6, -4.8, 1.3)), False, Vector((-0.48, 0.62, -2.0)), 0.08),
+    (Vector((-6.0, 0.0, 0.95)), True, Vector((-0.82, 1.0, -2.0)), 0.13),
+    (Vector((-3.6, -4.8, 1.3)), False, Vector((-0.50, 0.62, -2.0)), 0.08),
 )
-"""Each row's camera: where it stands, whether it is orthographic, and where its time label sits in its frame and how
-big; both look at the body's middle."""
 
 
 def _scene() -> bpy.types.Scene:
@@ -60,7 +54,14 @@ def _setup(glb: str) -> tuple[bpy.types.Object, bpy.types.Object]:
     _scene().render.fps = 60
     bpy.ops.import_scene.gltf(filepath=glb)
     rigs = [o for o in bpy.data.objects if o.type == 'ARMATURE']
-    assert len(rigs) == 1, 'one armature in the export'
+    assert len(rigs) == 1, 'one armature expected in export'
+    albedo_path = os.path.join(os.path.dirname(glb), 'pilgrim_albedo.png')
+    if os.path.exists(albedo_path):
+        mat = bpy.data.materials.get('PilgrimBody')
+        if mat is not None and mat.node_tree is not None:
+            tex = mat.node_tree.nodes.new('ShaderNodeTexImage')
+            tex.image = bpy.data.images.load(albedo_path, check_existing=True)
+            mat.node_tree.links.new(tex.outputs['Color'], mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
     scene = _scene()
     scene.render.resolution_x, scene.render.resolution_y = WIDTH, HEIGHT
     eevee = scene.eevee
@@ -71,13 +72,20 @@ def _setup(glb: str) -> tuple[bpy.types.Object, bpy.types.Object]:
     world.use_nodes = True
     tree = world.node_tree
     assert tree is not None
-    tree.nodes['Background'].inputs['Color'].default_value = (0.55, 0.57, 0.6, 1.0)  # type: ignore[attr-defined]
+    tree.nodes['Background'].inputs['Color'].default_value = (0.58, 0.56, 0.68, 1.0)  # type: ignore[attr-defined]
     scene.world = world
     sun = _add(bpy.data.objects.new('Sun', bpy.data.lights.new('Sun', 'SUN')))
-    sun.rotation_euler = (math.radians(50.0), math.radians(10.0), math.radians(-40.0))
+    sun.rotation_euler = (math.radians(48.0), math.radians(12.0), math.radians(-38.0))
+    assert isinstance(sun.data, bpy.types.SunLight)
+    sun.data.energy = 2.6
 
-    _box('Ground', (0.0, 0.0, -0.05), (80.0, 80.0, 0.1), body.material('Ground', (0.4, 0.41, 0.43), 0.8, 0.0))
-    mark = body.material('Mark', (0.12, 0.12, 0.14), 0.8, 0.0)
+    fill = _add(bpy.data.objects.new('Fill', bpy.data.lights.new('Fill', 'SUN')))
+    fill.rotation_euler = (math.radians(110.0), math.radians(-20.0), math.radians(140.0))
+    assert isinstance(fill.data, bpy.types.SunLight)
+    fill.data.energy = 0.7
+
+    _box('Ground', (0.0, 0.0, -0.05), (80.0, 80.0, 0.1), body.material('Ground', (0.48, 0.47, 0.56), 0.85, 0.0))
+    mark = body.material('Mark', (0.14, 0.13, 0.22), 0.85, 0.0)
     for i in range(-60, 61):
         _box(f'Mark{i}', (0.0, i * 0.5, 0.0), (80.0, 0.012, 0.004), mark)
 
@@ -98,19 +106,19 @@ def _label(text: str, at: Vector, size: float) -> None:
     label.location = at
 
 
-def _aim(camera: bpy.types.Object, at: Vector, orthographic: bool, follow: Vector) -> None:
-    """The camera at `at` from the body, which has travelled `follow` on the ground (the clip's root motion)."""
+def _aim(
+    camera: bpy.types.Object, at: Vector, orthographic: bool, follow: Vector, target_z: float = 0.9, scale: float = 2.3
+) -> None:
     camera.location = at + follow
-    camera.rotation_euler = (Vector((0.0, 0.0, 0.9)) - at).to_track_quat('-Z', 'Y').to_euler()
+    camera.rotation_euler = (Vector((0.0, 0.0, target_z)) - at).to_track_quat('-Z', 'Y').to_euler()
     data = camera.data
     assert isinstance(data, bpy.types.Camera)
     data.type = 'ORTHO' if orthographic else 'PERSP'
-    data.ortho_scale = 2.3
+    data.ortho_scale = scale
     data.lens = 50.0
 
 
 def _render(path: str) -> array.array[float]:
-    """The scene rendered, as RGBA floats, bottom row first."""
     scene = _scene()
     scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
@@ -123,7 +131,6 @@ def _render(path: str) -> array.array[float]:
 
 
 def _sheet(rows: list[list[array.array[float]]], width: int = WIDTH, height: int = HEIGHT) -> array.array[float]:
-    """The tiles (each `width` by `height`) laid out, `rows[0]` on top (Blender's images run bottom row first)."""
     sheet = array.array('f')
     for tiles in reversed(rows):
         for y in range(height):
@@ -166,53 +173,53 @@ def main(out: str, glb: str, frames: int, only: list[str]) -> None:
 
 
 TURNAROUND = (
-    Vector((0.0, -3.4, 1.0)),
-    Vector((-2.4, -2.4, 1.0)),
-    Vector((-3.4, 0.0, 1.0)),
-    Vector((0.0, 3.4, 1.0)),
+    (Vector((0.0, -3.4, 0.95)), 0.92, 2.0),  # Front
+    (Vector((-2.4, -2.4, 0.95)), 0.92, 2.0),  # 3/4 front
+    (Vector((-3.4, 0.0, 0.95)), 0.92, 2.0),  # Side (gameplay view)
+    (Vector((0.0, 3.4, 0.95)), 0.92, 2.0),  # Back
+    (Vector((-1.5, -1.6, 1.48)), 1.45, 0.78),  # Bust / head close-up!
 )
-"""The turnaround's cameras: the front, three quarters, the side the game's camera sees, the back."""
 
 
-def turnaround(out: str, glb: str, clip: str) -> None:
+def turnaround(out: str, glb: str, clip: str | None) -> None:
     rig, camera = _setup(glb)
     os.makedirs(out, exist_ok=True)
     scene = _scene()
-    data = rig.animation_data or rig.animation_data_create()
-    assert data is not None
-    action = bpy.data.actions[clip]
-    data.action = action
-    if action.slots:
-        data.action_slot = action.slots[0]
-    scene.frame_set(int(action.frame_range[0]))
+    if clip is not None and clip in bpy.data.actions:
+        data = rig.animation_data or rig.animation_data_create()
+        assert data is not None
+        action = bpy.data.actions[clip]
+        data.action = action
+        if action.slots:
+            data.action_slot = action.slots[0]
+        scene.frame_set(int(action.frame_range[0]))
     _label('', Vector(), 0.01)
-    scene.render.resolution_x, scene.render.resolution_y = 2 * WIDTH, 2 * HEIGHT
+    w, h = 2 * WIDTH, 2 * HEIGHT
+    scene.render.resolution_x, scene.render.resolution_y = w, h
     tiles = []
-    for at in TURNAROUND:
-        camera.location = at
-        camera.rotation_euler = (Vector((0.0, 0.0, 0.9)) - at).to_track_quat('-Z', 'Y').to_euler()
-        lens = camera.data
-        assert isinstance(lens, bpy.types.Camera)
-        lens.type = 'ORTHO'
-        lens.ortho_scale = 2.0
+    for at, tz, ortho in TURNAROUND:
+        _aim(camera, at, True, Vector(), target_z=tz, scale=ortho)
         tiles.append(_render(os.path.join(out, '_tile.png')))
-    image = bpy.data.images.new('turnaround', 2 * WIDTH * len(tiles), 2 * HEIGHT, alpha=True)
-    image.pixels.foreach_set(_sheet([tiles], 2 * WIDTH, 2 * HEIGHT))
+    image = bpy.data.images.new('turnaround', w * len(tiles), h, alpha=True)
+    image.pixels.foreach_set(_sheet([tiles], w, h))
     image.filepath_raw = os.path.join(out, 'turnaround.png')
     image.file_format = 'PNG'
     image.save()
     print(f'sheet {image.filepath_raw}')
 
 
-arguments = sys.argv[sys.argv.index('--') + 1 :]
-glb_path, frame_count = GLB, 10
-if '--glb' in arguments:
-    glb_path = arguments.pop(arguments.index('--glb') + 1)
-    arguments.remove('--glb')
-if '--frames' in arguments:
-    frame_count = int(arguments.pop(arguments.index('--frames') + 1))
-    arguments.remove('--frames')
-if '--turnaround' in arguments:
-    turnaround(arguments[0], glb_path, arguments[arguments.index('--turnaround') + 1])
-else:
-    main(arguments[0], glb_path, frame_count, arguments[1:])
+if __name__ == '__main__':
+    arguments = sys.argv[sys.argv.index('--') + 1 :] if '--' in sys.argv else []
+    glb_path, frame_count = GLB, 10
+    if '--glb' in arguments:
+        glb_path = arguments.pop(arguments.index('--glb') + 1)
+        arguments.remove('--glb')
+    if '--frames' in arguments:
+        frame_count = int(arguments.pop(arguments.index('--frames') + 1))
+        arguments.remove('--frames')
+    if '--turnaround' in arguments:
+        idx = arguments.index('--turnaround')
+        clip_name = arguments[idx + 1] if idx + 1 < len(arguments) else None
+        turnaround(arguments[0], glb_path, clip_name)
+    else:
+        main(arguments[0], glb_path, frame_count, arguments[1:])

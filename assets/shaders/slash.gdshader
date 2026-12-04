@@ -1,28 +1,27 @@
 shader_type spatial;
-// The slash a strike's blade leaves (SlashTrail): the band its edge swept. UV.x runs along it (0 the oldest, 1 the newest),
-// UV.y across it from the inner end (0) to the blade's tip (1); COLOR.a is how much of each sample is left (its strength and
-// age). A bright edge just inside the tip's path over a pale veil, sharp where it is new; the veil's inner side takes the
-// biome's accent.
+// The slash a strike's blade leaves (SlashTrail): a crisp calligraphic crescent arc — warm paper-white razor leading
+// edge, luminous orchid-magenta inner sweep, and a whisper of deep indigo ink along the inner rim so strikes belong
+// directly inside the painted-riso illustration.
 render_mode unshaded, blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
 
 #include "res://assets/shaders/lib/palette.gdshaderinc"
 
-uniform vec3 color : source_color = vec3(0.86, 0.86, 0.92);
-/// How the slash's veil fades toward its inner end (higher keeps it closer to the tip).
+uniform vec3 color : source_color = vec3(0.95, 0.92, 0.88);
 uniform float edge : hint_range(0.5, 4.0) = 1.6;
-/// The veil at its densest, behind the bright edge.
-uniform float veil : hint_range(0.0, 1.0) = 0.45;
-/// The bright edge just inside the tip's path: how light it is (above 1 it glows).
-uniform float energy : hint_range(0.0, 4.0) = 1.8;
+uniform float veil : hint_range(0.0, 1.0) = 0.52;
+uniform float energy : hint_range(0.0, 4.0) = 1.55;
 
 void fragment() {
-	// Under MSAA a pixel is shaded at its center even where only a sample of it is covered, so the varyings run a little
-	// past the band's edges: clamped, or pow() of a negative UV.y is NaN, a black pixel in the frame.
 	float y = clamp(UV.y, 0.0, 1.0);
+	float u = clamp(UV.x, 0.0, 1.0);
 	float life = clamp(COLOR.a, 0.0, 1.0);
-	float core = smoothstep(0.72, 0.9, y) * (1.0 - smoothstep(0.96, 1.0, y) * 0.6);
+	float core = smoothstep(0.74, 0.91, y) * (1.0 - smoothstep(0.96, 1.0, y) * 0.55);
+	float inner_ink = smoothstep(0.05, 0.22, y) * (1.0 - smoothstep(0.28, 0.48, y));
 	float across = max(veil * pow(y, edge), core);
 	vec3 accent = srgb_to_linear(biome_accent.rgb);
-	ALBEDO = mix(mix(accent, vec3(1.0), 0.5), color, smoothstep(0.35, 0.95, y)) * mix(1.0, energy, core);
+	vec3 ink = vec3(0.07, 0.05, 0.14);
+	vec3 sweep = mix(mix(accent, vec3(0.95, 0.9, 0.86), 0.35), color, smoothstep(0.45, 0.94, y));
+	sweep = mix(sweep, ink, inner_ink * 0.38 * (1.0 - u * 0.5));
+	ALBEDO = sweep * mix(1.0, energy, core);
 	ALPHA = clamp(across * life * sqrt(life), 0.0, 1.0);
 }

@@ -89,15 +89,15 @@ public partial class PlayerVisual : Node3D
     [Export] public float CueFadeOut { get; set; } = 0.2f;
 
     /// <summary>How fast the body turns around when the facing flips, 1/s (higher is snappier).</summary>
-    [Export] public float TurnSharpness { get; set; } = 20f;
+    [Export] public float TurnSharpness { get; set; } = 26f;
 
     /// <summary>How fast the body eases into a new pose after the collider snapped (a Mag-grip corner), 1/s.</summary>
     [Export] public float CarrySharpness { get; set; } = 16f;
 
     /// <summary>The soles' height over their bones at rest (ankle, ball of the foot), meters: the model's (art/pilgrim/skeleton.py).</summary>
-    [Export] public float AnkleHeight { get; set; } = 0.085f;
+    [Export] public float AnkleHeight { get; set; } = 0.088f;
 
-    [Export] public float BallHeight { get; set; } = 0.025f;
+    [Export] public float BallHeight { get; set; } = 0.024f;
 
     /// <summary>How long each shown pose holds before the next, seconds: 0 shows every tick (smooth), more shows the pose on
     /// twos or threes as drawn animation is (set by a look: <see cref="ToonLook"/>). The body still travels every tick.</summary>
@@ -109,18 +109,26 @@ public partial class PlayerVisual : Node3D
 
     private readonly PoseClock _poseClock = new();
 
-    /// <summary>The locks of the hair (art/pilgrim/skeleton.py: LOCKS), each two bones swung on springs.</summary>
-    private static readonly string[] Locks = { "HairBack", "HairLeft", "HairRight" };
+    /// <summary>Secondary spring chains defined in art/pilgrim/skeleton.py: hair locks, split coat tails, and flowing scarf.</summary>
+    private readonly record struct SpringChain(string Prefix, int Bones, float Stiffness, float Drag, float Gravity, float Radius, float EndLength);
 
-    /// <summary>How the hair swings: how fast a lock springs back to where the clip holds it, how much its swing is damped,
-    /// and how hard it hangs down.</summary>
-    [Export] public float HairStiffness { get; set; } = 0.7f;
+    private static readonly SpringChain[] Chains =
+    {
+        new("HairBackC", 3, 0.62f, 0.36f, 0.35f, 0.018f, 0.05f),
+        new("HairBackL", 3, 0.62f, 0.36f, 0.35f, 0.018f, 0.05f),
+        new("HairBackR", 3, 0.62f, 0.36f, 0.35f, 0.018f, 0.05f),
+        new("HairSideL", 3, 0.68f, 0.38f, 0.35f, 0.016f, 0.04f),
+        new("HairSideR", 3, 0.68f, 0.38f, 0.35f, 0.016f, 0.04f),
+        new("CoatBackL", 4, 0.36f, 0.34f, 0.52f, 0.024f, 0.06f),
+        new("CoatBackR", 4, 0.36f, 0.34f, 0.52f, 0.024f, 0.06f),
+        new("CoatSideL", 4, 0.42f, 0.36f, 0.50f, 0.022f, 0.05f),
+        new("CoatSideR", 4, 0.42f, 0.36f, 0.50f, 0.022f, 0.05f),
+        new("Scarf", 6, 0.26f, 0.34f, 0.44f, 0.022f, 0.06f),
+    };
 
-    [Export] public float HairDrag { get; set; } = 0.35f;
-
-    [Export] public float HairGravity { get; set; } = 0.4f;
-
-    private SpringBoneSimulator3D? _hair;
+    private SpringBoneSimulator3D? _springs;
+    private float _breezeTime;
+    private float _airPitch;
 
     private static readonly StringName FootR = "RightFoot";
     private static readonly StringName FootL = "LeftFoot";
@@ -166,33 +174,95 @@ public partial class PlayerVisual : Node3D
         }
 
         BuildTree();
-        BuildHair();
+        BuildSprings();
         ShowBlade(0f);
     }
 
-    /// <summary>The hair's locks swung on springs over the clips, after them (a modifier added last runs last).</summary>
-    private void BuildHair()
+    /// <summary>
+    /// Secondary spring simulation for hair locks, split coat tails, and the flowing pilgrim scarf, with body capsule
+    /// and sphere colliders so cloth billows smoothly over striding legs without clipping. Added last on the skeleton
+    /// so it evaluates after the animation tree and LookAtModifier3D.
+    /// </summary>
+    private void BuildSprings()
     {
-        if (Skeleton.FindBone(Locks[0] + "1") < 0)
+        int present = 0;
+        foreach (SpringChain chain in Chains)
+        {
+            if (Skeleton.FindBone(chain.Prefix + "1") >= 0)
+            {
+                present++;
+            }
+        }
+
+        if (present == 0)
         {
             return;
         }
 
-        _hair = new SpringBoneSimulator3D { SettingCount = Locks.Length };
-        for (int i = 0; i < Locks.Length; i++)
+        _springs = new SpringBoneSimulator3D { SettingCount = present };
+
+        // Body colliders keep hair clear of head/torso and make coat tails drape & billow over striding thighs.
+        AddSphereCollider(_springs, "Head", new Vector3(0f, 0.11f, 0f), 0.092f);
+        AddCapsuleCollider(_springs, "UpperChest", new Vector3(0f, 0.02f, 0f), 0.134f, 0.30f);
+        AddCapsuleCollider(_springs, "Hips", new Vector3(0f, 0.02f, 0f), 0.118f, 0.22f);
+        AddCapsuleCollider(_springs, "LeftUpperLeg", new Vector3(0f, 0.21f, 0f), 0.076f, 0.42f);
+        AddCapsuleCollider(_springs, "RightUpperLeg", new Vector3(0f, 0.21f, 0f), 0.076f, 0.42f);
+        AddCapsuleCollider(_springs, "LeftLowerLeg", new Vector3(0f, 0.19f, 0f), 0.058f, 0.36f);
+        AddCapsuleCollider(_springs, "RightLowerLeg", new Vector3(0f, 0.19f, 0f), 0.058f, 0.36f);
+
+        int idx = 0;
+        foreach (SpringChain chain in Chains)
         {
-            _hair.SetRootBoneName(i, Locks[i] + "1");
-            _hair.SetEndBoneName(i, Locks[i] + "2");
-            _hair.SetExtendEndBone(i, true);
-            _hair.SetEndBoneDirection(i, SkeletonModifier3D.BoneDirection.PlusY);
-            _hair.SetEndBoneLength(i, 0.05f);
-            _hair.SetStiffness(i, HairStiffness);
-            _hair.SetDrag(i, HairDrag);
-            _hair.SetGravity(i, HairGravity);
-            _hair.SetRadius(i, 0.015f);
+            if (Skeleton.FindBone(chain.Prefix + "1") < 0)
+            {
+                continue;
+            }
+
+            _springs.SetRootBoneName(idx, chain.Prefix + "1");
+            _springs.SetEndBoneName(idx, $"{chain.Prefix}{chain.Bones}");
+            _springs.SetExtendEndBone(idx, true);
+            _springs.SetEndBoneDirection(idx, SkeletonModifier3D.BoneDirection.PlusY);
+            _springs.SetEndBoneLength(idx, chain.EndLength);
+            _springs.SetStiffness(idx, chain.Stiffness);
+            _springs.SetDrag(idx, chain.Drag);
+            _springs.SetGravity(idx, chain.Gravity);
+            _springs.SetRadius(idx, chain.Radius);
+            _springs.SetEnableAllChildCollisions(idx, true);
+            idx++;
         }
 
-        Skeleton.AddChild(_hair);
+        Skeleton.AddChild(_springs);
+    }
+
+    private void AddSphereCollider(SpringBoneSimulator3D simulator, string bone, Vector3 offset, float radius)
+    {
+        if (Skeleton.FindBone(bone) < 0)
+        {
+            return;
+        }
+
+        simulator.AddChild(new SpringBoneCollisionSphere3D
+        {
+            BoneName = bone,
+            PositionOffset = offset,
+            Radius = radius,
+        });
+    }
+
+    private void AddCapsuleCollider(SpringBoneSimulator3D simulator, string bone, Vector3 offset, float radius, float height)
+    {
+        if (Skeleton.FindBone(bone) < 0)
+        {
+            return;
+        }
+
+        simulator.AddChild(new SpringBoneCollisionCapsule3D
+        {
+            BoneName = bone,
+            PositionOffset = offset,
+            Radius = radius,
+            Height = height,
+        });
     }
 
     /// <summary>
@@ -382,10 +452,27 @@ public partial class PlayerVisual : Node3D
         animation.Facing = _facing;
         animation.Update(delta, velocity.Flat(), mode);
         float shown = _poseClock.Tick(delta, animation.Pose != _shownPose || animation.Cue != PilgrimCue.None);
+        // Subtle aerodynamic pitch in the air so jumps, arcs, and falls feel fluid and alive.
+        float targetAirPitch = animation.Pose == PilgrimPose.Air
+            ? Mathf.Clamp(velocity.X * _facing * 0.014f - velocity.Y * 0.006f, -0.14f, 0.16f)
+            : 0f;
+        _airPitch = Motion.Damp(_airPitch, targetAirPitch, 10f, delta);
         if (shown > 0f)
         {
             // The lean tips the body about its feet in its own side plane (its local x is the way it faces).
-            Transform = _carry * new Transform3D(new Basis(Vector3.Up, _yaw) * new Basis(Vector3.Back, -animation.Lean), Vector3.Zero);
+            Transform = _carry * new Transform3D(new Basis(Vector3.Up, _yaw) * new Basis(Vector3.Back, -(animation.Lean + _airPitch)), Vector3.Zero);
+        }
+
+        // Feed opposing air-drag + a gentle waving cavern breeze into the scarf, coat tails, and hair springs.
+        if (_springs is not null)
+        {
+            _breezeTime += delta;
+            Vector3 worldVel = GetParentNode3D().GlobalBasis * velocity;
+            float speedRatio = Mathf.Clamp(worldVel.Length() / 7f, 0f, 1.5f);
+            float breeze = 0.05f * Mathf.Sin(_breezeTime * 1.9f) + 0.03f * Mathf.Sin(_breezeTime * 3.1f + 1.2f);
+            float flutter = (0.04f + 0.11f * speedRatio) * Mathf.Sin(_breezeTime * 7.2f);
+            Vector3 drag = new Vector3(-worldVel.X * 0.065f - _facing * 0.04f + breeze, -worldVel.Y * 0.055f + flutter, 0.025f * Mathf.Cos(_breezeTime * 1.6f));
+            _springs.ExternalForce = drag.LimitLength(1.2f);
         }
 
         Show(animation);
@@ -458,7 +545,8 @@ public partial class PlayerVisual : Node3D
         _poseClock.Reset();
         Show(Animation);
         Tree.Advance(0.0);
-        _hair?.Reset();
+        _airPitch = 0f;
+        _springs?.Reset();
         ShowBlade(0f);
         Slash?.Clear();
         ResetPhysicsInterpolation();

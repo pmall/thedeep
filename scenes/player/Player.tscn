@@ -31,10 +31,10 @@
 ; Sized and placed over the feet from the tuning's body (Player._Ready).
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 
-; A short pale blade, pointed (docs/art-direction.md#strikes).
+; A sleek pale pilgrim blade, pointed and elongated so every sword arc reads crisply (docs/art-direction.md#strikes).
 [sub_resource type="PrismMesh" id="PrismMesh_blade"]
 material = ExtResource("14_blade")
-size = Vector3(0.045, 0.55, 0.01)
+size = Vector3(0.036, 0.72, 0.008)
 
 [node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("Visual", "Attack", "Collision")]
 collision_layer = 4
@@ -97,7 +97,7 @@ transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0.2, 0)
 
 ; Point down, from the blade's base to its tip.
 [node name="Edge" type="MeshInstance3D" parent="Visual/Forearm/Blade"]
-transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.275, 0)
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, -0.36, 0)
 cast_shadow = 0
 mesh = SubResource("PrismMesh_blade")
 
