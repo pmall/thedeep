@@ -31,6 +31,9 @@ public partial class ToonLook : Node
     /// <summary>The outline drawn after each dressed material (its width is the preset's: <see cref="LookPreset.FigureInk"/>).</summary>
     [Export] public ShaderMaterial Ink { get; set; } = null!;
 
+    /// <summary>The look shown by default on launch (painted-riso); null starts plain.</summary>
+    [Export] public LookPreset? Default { get; set; }
+
     /// <summary>The world's lit shaders a look may band (<see cref="LookPreset.WorldBands"/>): each gets a twin with
     /// lib/bands' light() appended, swapped onto every material of a room that uses it while such a look is shown.</summary>
     [Export] public Shader[] Banded { get; set; } = System.Array.Empty<Shader>();
@@ -95,14 +98,22 @@ public partial class ToonLook : Node
             }
         }
 
+        Current = Default;
         Show();
     }
 
     public override void _ExitTree() => _grade.Dispose();
 
-    /// <summary>Shows the look named <paramref name="name"/>; false, changing nothing, if there is none.</summary>
+    /// <summary>Shows the look named <paramref name="name"/> (or <c>plain</c> for none); false, changing nothing, if there is none.</summary>
     public bool Choose(string name)
     {
+        if (name == "plain")
+        {
+            Current = null;
+            Show();
+            return true;
+        }
+
         foreach (LookPreset preset in Presets)
         {
             if (preset.Name == name)
@@ -119,7 +130,7 @@ public partial class ToonLook : Node
     /// <summary>Shows the next look: the plain one, then each preset in turn.</summary>
     public void Cycle()
     {
-        int at = Current is null ? -1 : System.Array.IndexOf(Presets, Current);
+        int at = Current is null ? -1 : System.Array.FindIndex(Presets, p => p.Name == Current.Name);
         Current = at + 1 < Presets.Length ? Presets[at + 1] : null;
         Show();
     }

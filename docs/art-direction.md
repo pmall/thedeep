@@ -4,13 +4,13 @@ Read this before any visual work. Every room is built to this direction. How a m
 
 ## The look <a id="look"></a>
 
-**Overall style** (owner): the **ambiance of *Metroid Dread*** (its white areas with a touch of purple; north star [`perfect.jpg`](references/perfect.jpg)) and a **character in the style of *NieR: Automata***. The references are about colors and graphical style, not about props or venues (`docs/art-direction.md#references`). Everything should feel **graceful** (`docs/vision.md#graceful`).
+**Overall style** (owner): a **hand-painted risograph look (`painted-riso`, on by default through `ToonLook`)** over the **ambiance of *Metroid Dread*** (its white areas with a touch of purple; north star [`perfect.jpg`](references/perfect.jpg)) and a **character in the style of *NieR: Automata***. Surfaces carry gouache brush strokes, watercolor washes, hand-wavering ink lines and flat stepped light bands under a subtle violet/warm-paper riso grade (`resources/looks/painted-riso.tres`), never clean or bland. The references are about colors and graphical style, not about props or venues (`docs/art-direction.md#references`). Everything should feel **graceful** (`docs/vision.md#graceful`).
 
 - **A bright stage in a dark frame.** The play area is pale and misty (blue-white surfaces, lavender haze, white light shafts). The edges of the screen are dark silhouettes. The result is moody and high-contrast, never flat pastel.
 - **White plus one accent.** The base is pale blue-white and cool grey. The accent is a saturated **purple/magenta**, used sparingly, roughly 10–15% of the screen at most.
 - **The palette tracks depth:** pale and misty near the surface, the accent and light getting warmer with depth, down to dark amber and ember near the core. Machine colors follow it (`docs/art-direction.md#machine-palette`).
 - Environments: ruined pilgrim machinery, drowned halls of ancient servers, industrial cathedrals. The setting decides the props, not the references.
-- **Nothing on the screen's edges** (owner): no vignette, dirt, texture or drawn marks there in the drawn look (`ToonLook` clears the biome's vignette); the plain look keeps its smooth vignette until the drawn look replaces it.
+- **Nothing on the screen's edges** (owner): no vignette, dirt, texture or drawn marks there (`ToonLook` clears the biome's vignette).
 - **Three depth layers:** a blurred foreground, the play plane, and a hazy backdrop with parallax (the camera: `docs/architecture.md#tech-stack`).
 - Gameplay readability first: the player, hazards and grippable **metal** versus non-grippable **rock** must read at a glance in every lighting setup.
 

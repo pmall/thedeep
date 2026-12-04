@@ -8,23 +8,23 @@ Requires Godot .NET and the .NET SDK (`instructions/toolchain.md`). Build once a
 
 ```bash
 dotnet build TheDeep.sln
-godot --path . -- --new --look painted-riso
+godot --path . -- --new
 ```
 
-Use `godot --path . -- --look painted-riso` to resume from the last shrine. Other launch options and controls: `instructions/testing.md#playtest`.
+Use `godot --path .` to resume from the last shrine. The `painted-riso` look is on by default (`--look <name|plain>` overrides it, F9 cycles presets in debug builds). Other launch options and controls: `instructions/testing.md#playtest`.
 
 ### Jump straight into each biome (all abilities unlocked)
 
 - **Flooded** (drowned cathedral, mist, light shafts, water):
-  `godot --path . -- --room DrownedHall --abilities all --look painted-riso`
+  `godot --path . -- --room DrownedHall --abilities all`
 - **Frozen** (ice galleries, frost, high contrast):
-  `godot --path . -- --room Coldstacks --abilities all --look painted-riso`
+  `godot --path . -- --room Coldstacks --abilities all`
 - **Volcanic** (basalt, molten slag, ember light):
-  `godot --path . -- --room Slag --abilities all --look painted-riso`
+  `godot --path . -- --room Slag --abilities all`
 - **Core** (turning orrery rings, molten glass, deep glow):
-  `godot --path . -- --room Orrery --abilities all --look painted-riso`
+  `godot --path . -- --room Orrery --abilities all`
 - **Brine** (sea-green iced sea-wall, from the sequel test world):
-  `godot --path . -- --world sequel --room Quay --abilities all --look painted-riso`
+  `godot --path . -- --world sequel --room Quay --abilities all`
 
 ## Docs
 

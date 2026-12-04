@@ -159,7 +159,7 @@ public partial class Main : Node3D
         {
             if (_options.Look is { } lookName && !Look.Choose(lookName))
             {
-                Refuse($"--look {lookName}: no look of that name in {LookPreset.Folder} ({string.Join(", ", Look.Presets.Select(p => p.Name))})");
+                Refuse($"--look {lookName}: no look of that name in {LookPreset.Folder} (plain, {string.Join(", ", Look.Presets.Select(p => p.Name))})");
                 return;
             }
 

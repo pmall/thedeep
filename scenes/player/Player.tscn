@@ -27,6 +27,7 @@
 [ext_resource type="Shader" path="res://assets/shaders/biome_surface.gdshader" id="33_band_biome_surface"]
 [ext_resource type="Shader" path="res://assets/shaders/ice.gdshader" id="34_band_ice"]
 [ext_resource type="Shader" path="res://assets/shaders/machine.gdshader" id="35_band_machine"]
+[ext_resource type="Resource" path="res://resources/looks/painted-riso.tres" id="38_default_look"]
 
 ; Sized and placed over the feet from the tuning's body (Player._Ready).
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
@@ -144,7 +145,7 @@ script = ExtResource("8_trail")
 script = ExtResource("13_attack")
 Player = NodePath("..")
 
-; The cartoon look, off unless switched on (F9 cycles its presets in debug builds, `--look <name>` at launch): a layer over the body, removable whole.
+; The drawn look, painted-riso by default (F9 cycles its presets in debug builds, `--look <name|plain>` overrides at launch).
 [node name="Look" type="Node" parent="Visual" node_paths=PackedStringArray("Figure", "Poses")]
 script = ExtResource("17_toon")
 Figure = NodePath("..")
@@ -152,4 +153,5 @@ Poses = NodePath("..")
 From = ExtResource("18_android")
 To = ExtResource("19_android_toon")
 Ink = ExtResource("20_ink")
+Default = ExtResource("38_default_look")
 Banded = [ExtResource("30_band_rock"), ExtResource("36_band_basalt"), ExtResource("37_band_cracked"), ExtResource("31_band_metal"), ExtResource("32_band_architecture"), ExtResource("33_band_biome_surface"), ExtResource("34_band_ice"), ExtResource("35_band_machine")]

@@ -91,7 +91,7 @@ touch "$ROOT/.gdignore" # Godot must not import the captures
     echo "label   ${label:-none}"
     echo "world   ${world_args[1]:-prototype}"
     echo "biome   ${biome_args[1]:-room default}"
-    echo "look    ${look_args[1]:-plain}"
+    echo "look    ${look_args[1]:-painted-riso}"
     echo "commit  $(git rev-parse --short HEAD 2>/dev/null || echo unknown)$(git diff --quiet HEAD 2>/dev/null || echo ' + uncommitted changes')"
 } >"$out/run.txt"
 
